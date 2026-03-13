@@ -1,0 +1,60 @@
+{
+  "jobs": [
+    {
+      "name": "solon-task-intake",
+      "schedule": "*/5 * * * *",
+      "agentId": "{{AGENT_ID}}",
+      "action": "agentTurn",
+      "prompt": "Run task intake: python3 scripts/task_intake.py --sessions-dir {{SESSIONS_DIR}} --state-file memory/_state/task_intake.json --tasks-file memory/tasks.md --dry-run false",
+      "state": { "enabled": true }
+    },
+    {
+      "name": "solon-task-runner",
+      "schedule": "*/5 * * * *",
+      "agentId": "{{AGENT_ID}}",
+      "action": "agentTurn",
+      "prompt": "Run task runner: first python3 scripts/task_runner_plan.py --tasks memory/tasks.md --agent-id {{AGENT_ID}}, then if tasks found, execute them with task_executor.py",
+      "state": { "enabled": true }
+    },
+    {
+      "name": "solon-task-review",
+      "schedule": "*/5 * * * *",
+      "agentId": "{{AGENT_ID}}",
+      "action": "agentTurn",
+      "prompt": "Run task review: python3 scripts/task_review_plan.py --tasks memory/tasks.md, then review any reviewable tasks",
+      "state": { "enabled": true }
+    },
+    {
+      "name": "solon-task-patrol",
+      "schedule": "*/5 * * * *",
+      "agentId": "{{AGENT_ID}}",
+      "action": "agentTurn",
+      "prompt": "Run task patrol: python3 scripts/task_patrol.py --tasks memory/tasks.md --state memory/_state/task_patrol.json. Only report if stuck tasks found.",
+      "state": { "enabled": true }
+    },
+    {
+      "name": "solon-task-reflect",
+      "schedule": "*/10 * * * *",
+      "agentId": "{{AGENT_ID}}",
+      "action": "agentTurn",
+      "prompt": "Run task reflection: python3 scripts/task_reflect.py --tasks memory/tasks.md --state memory/_state/task_reflect.json --learnings .learnings/LEARNINGS.md --dry-run false",
+      "state": { "enabled": true }
+    },
+    {
+      "name": "disk-watch",
+      "schedule": "*/10 * * * *",
+      "agentId": "{{AGENT_ID}}",
+      "action": "agentTurn",
+      "prompt": "Run disk watch: python3 scripts/disk_watch.py --threshold 80. Only alert if usage exceeds threshold.",
+      "state": { "enabled": true }
+    },
+    {
+      "name": "self-evolve",
+      "schedule": "0 2 * * *",
+      "agentId": "{{AGENT_ID}}",
+      "action": "agentTurn",
+      "prompt": "Run self-evolution pipeline: python3 scripts/self_evolve_pipeline.py --workspace . --dry-run false. Review proposals before applying.",
+      "state": { "enabled": true }
+    }
+  ]
+}
